@@ -15,8 +15,6 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.8.4
     hooks:
-      # 代码检查和自动修复（包含导入排序）
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
-      # 代码格式化
       - id: ruff-format
