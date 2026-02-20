@@ -16,14 +16,14 @@
 ## 安装
 
 ```bash
-pip install dramatiq-worker-starter
+pip install dramatiq-job-starter
 ```
 
 或从源码安装：
 
 ```bash
 git clone <repository-url>
-cd dramatiq-worker-starter
+cd dramatiq-job-starter
 pip install -e .
 ```
 
