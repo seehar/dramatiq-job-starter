@@ -8,7 +8,7 @@ import time
 
 from redis import Redis
 
-from src.dramatiq_worker_starter import ActorBase, init_broker
+from src.dramatiq_job_starter import dramatiq_job, init_broker
 
 # 初始化 Broker（使用与 Worker 相同的配置）
 broker = init_broker(
@@ -31,7 +31,7 @@ redis_client = Redis(
 
 if __name__ == "__main__":
     # 发送任务并获取消息
-    message = ActorBase.send("heavy_task", {"task_id": "12345", "value": "advanced_data"})
+    message = dramatiq_job.send("heavy_task", {"task_id": "12345", "value": "advanced_data"})
     print(f"Sent task with message_id: {message.message_id}")
 
     # 等待任务完成

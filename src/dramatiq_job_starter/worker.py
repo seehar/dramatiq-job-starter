@@ -1,10 +1,3 @@
-"""
-Dramatiq Worker Starter Worker
-===============================
-
-Worker 启动器，提供简化的启动接口
-"""
-
 import logging
 import signal
 import time
@@ -32,13 +25,9 @@ class Worker:
         初始化 Worker
 
         :param broker_instance: Dramatiq Broker 实例
-        :type broker_instance: dramatiq.Broker
         :param queues: 要监听的队列列表，如果为 None 则自动声明所有 Actor 队列
-        :type queues: list[str] | None
         :param worker_timeout: Worker 超时时间（毫秒）
-        :type worker_timeout: int
         :param shutdown_timeout: 关闭超时时间（毫秒）
-        :type shutdown_timeout: int
         """
         self.broker = broker_instance
         self.queues = queues
@@ -78,7 +67,7 @@ class Worker:
         # 创建并启动 Worker
         self._worker = dramatiq.Worker(
             self.broker,
-            queues=queues_to_listen,
+            queues=set(queues_to_listen),
             worker_timeout=self.worker_timeout,
         )
 
@@ -128,13 +117,9 @@ def run_worker(
     快捷启动 Worker 函数
 
     :param broker_instance: Dramatiq Broker 实例
-    :type broker_instance: dramatiq.Broker
     :param queues: 要监听的队列列表，如果为 None 则自动声明所有 Actor 队列
-    :type queues: list[str] | None
     :param worker_timeout: Worker 超时时间（毫秒）
-    :type worker_timeout: int
     :param shutdown_timeout: 关闭超时时间（毫秒）
-    :type shutdown_timeout: int
     """
     worker = Worker(
         broker_instance=broker_instance,

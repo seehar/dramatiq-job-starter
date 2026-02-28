@@ -1,10 +1,3 @@
-"""
-Dramatiq Worker Starter Middleware
-==================================
-
-包含 TimingMiddleware 和 WorkerInfoMiddleware
-"""
-
 import json
 import logging
 import os
@@ -51,9 +44,7 @@ class TimingMiddleware(Middleware):
         初始化时间记录中间件
 
         :param redis_client: Redis 客户端（连接到结果数据库）
-        :type redis_client: Redis | None
         :param namespace: 结果键命名空间
-        :type namespace: str
         """
         self.runtime_data = {}
         self.worker_id = str(uuid.uuid4())[:8]
@@ -65,9 +56,7 @@ class TimingMiddleware(Middleware):
         任务执行前回调 - 记录开始时间
 
         :param broker: Dramatiq Broker
-        :type broker: dramatiq.Broker
         :param message: 任务消息
-        :type message: dramatiq.Message
         """
         start_datetime = datetime.now()
         self.runtime_data[message.message_id] = {
@@ -90,13 +79,9 @@ class TimingMiddleware(Middleware):
         任务执行后回调 - 记录结束时间并更新 Redis 中的结果。
 
         :param broker: Dramatiq Broker
-        :type broker: dramatiq.Broker
         :param message: 任务消息
-        :type message: dramatiq.MessageProxy
         :param result: 执行结果
-        :type result: Any | None
         :param exception: 异常信息（如果有）
-        :type exception: BaseException | None
         """
         if message.message_id not in self.runtime_data:
             return
@@ -170,9 +155,7 @@ class TimingMiddleware(Middleware):
         我们需要在这里覆盖 Results 存储的错误格式。
 
         :param broker: Dramatiq Broker
-        :type broker: dramatiq.Broker
         :param message: 任务消息
-        :type message: dramatiq.MessageProxy
         """
         if message.message_id not in self.runtime_data:
             return
@@ -265,11 +248,8 @@ class WorkerInfoMiddleware(Middleware):
         初始化中间件
 
         :param redis_client: Redis 客户端（从 broker 获取）
-        :type redis_client: Redis | None
         :param heartbeat_interval: 心跳间隔（秒）
-        :type heartbeat_interval: int
         :param worker_ttl: Worker 过期时间（秒），应为 heartbeat_interval 的 4 倍
-        :type worker_ttl: int
         """
         self.redis_client = redis_client
         self.heartbeat_interval = heartbeat_interval
@@ -291,9 +271,7 @@ class WorkerInfoMiddleware(Middleware):
         Worker 启动后回调
 
         :param broker: Dramatiq Broker
-        :type broker: dramatiq.Broker
         :param worker: Dramatiq Worker
-        :type worker: dramatiq.Worker
         """
         # 从 broker 获取 Redis 客户端（如果未提供）
         if self.redis_client is None:
@@ -319,9 +297,7 @@ class WorkerInfoMiddleware(Middleware):
         Worker 停止前回调
 
         :param broker: Dramatiq Broker
-        :type broker: dramatiq.Broker
         :param worker: Dramatiq Worker
-        :type worker: dramatiq.Worker
         """
         # 停止心跳线程
         self._running = False

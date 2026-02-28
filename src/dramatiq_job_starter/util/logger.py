@@ -1,10 +1,3 @@
-"""
-Dramatiq Worker Starter Logger
-===============================
-
-日志工具模块
-"""
-
 import logging
 import sys
 

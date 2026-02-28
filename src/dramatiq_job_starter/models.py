@@ -1,10 +1,3 @@
-"""
-Dramatiq Worker Starter 数据模型
-================================
-
-定义任务执行结果和元数据的 Pydantic 数据类
-"""
-
 from datetime import datetime
 from typing import Any
 

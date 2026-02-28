@@ -1,10 +1,3 @@
-"""
-Dramatiq Worker Starter Broker
-===============================
-
-Broker 初始化核心，提供 ReadableRedisBackend 和 init_broker 函数
-"""
-
 import logging
 
 import dramatiq
@@ -52,23 +45,14 @@ def init_broker(
     初始化 Dramatiq Redis Broker
 
     :param redis_host: Redis 主机地址
-    :type redis_host: str
     :param redis_port: Redis 端口
-    :type redis_port: int
     :param redis_db: Redis 数据库编号
-    :type redis_db: int
     :param redis_password: Redis 密码
-    :type redis_password: str
     :param redis_db_result: 结果存储数据库编号
-    :type redis_db_result: int
     :param namespace: 结果键命名空间
-    :type namespace: str
     :param heartbeat_interval: Worker 心跳间隔（秒）
-    :type heartbeat_interval: int
     :param worker_ttl: Worker 过期时间（秒）
-    :type worker_ttl: int
     :param custom_middleware: 自定义中间件列表
-    :type custom_middleware: list | None
     :return: RedisBroker 实例
     :rtype: RedisBroker
     """

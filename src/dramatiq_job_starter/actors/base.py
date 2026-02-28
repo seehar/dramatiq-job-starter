@@ -1,10 +1,3 @@
-"""
-Dramatiq Worker Starter Actor Base
-==================================
-
-Actor 基类，提供便捷的 Actor 定义方式
-"""
-
 import logging
 
 import dramatiq
@@ -32,13 +25,9 @@ class ActorBase:
         Actor 装饰器
 
         :param queue_name: 队列名称
-        :type queue_name: str
         :param max_retries: 最大重试次数
-        :type max_retries: int
         :param min_backoff: 最小退避时间（毫秒）
-        :type min_backoff: int
         :param max_backoff: 最大退避时间（毫秒）
-        :type max_backoff: int
         :param **kwargs: 其他 dramatiq.actor 参数
         :return: 装饰器函数
 
@@ -75,7 +64,6 @@ class ActorBase:
         发送任务消息
 
         :param actor_name: Actor 名称
-        :type actor_name: str
         :param *args: 位置参数
         :param **kwargs: 关键字参数
         :return: dramatiq.Message 实例
@@ -101,10 +89,8 @@ class ActorBase:
         发送任务消息（带选项）
 
         :param actor_name: Actor 名称
-        :type actor_name: str
         :param *args: 位置参数
         :param delay: 延迟执行时间（毫秒）
-        :type delay: int | None
         :param **kwargs: 关键字参数
         :return: dramatiq.Message 实例
         :rtype: dramatiq.Message
@@ -118,3 +104,6 @@ class ActorBase:
         if delay is not None:
             return actor.send_with_options(args=args, kwargs=kwargs, delay=delay)
         return actor.send(*args, **kwargs)
+
+
+dramatiq_job = ActorBase
