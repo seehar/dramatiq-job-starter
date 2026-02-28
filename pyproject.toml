@@ -7,7 +7,6 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "dramatiq[redis,watch]>=2.0.1",
-    "pydantic>=2.0.0",
 ]
 
 [dependency-groups]
@@ -77,16 +76,7 @@ known-first-party = ["maize"]
 force-single-line = false
 combine-as-imports = true
 known-third-party = [
-    "aiohttp",
-    "aiomysql",
-    "httpx",
-    "parsel",
-    "patchright",
-    "playwright",
-    "pydantic",
-    "pydantic_settings",
     "redis",
-    "ujson",
     "pytest",
 ]
 

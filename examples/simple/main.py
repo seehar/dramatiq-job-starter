@@ -7,7 +7,7 @@ Simple Example Main
 2. 直接运行: uv run python examples/simple/main.py
 """
 
-# 导入 actors 以注册到 broker
+# 导入 actor 以注册到 broker
 from examples.simple.actors import hello_task
 from examples.simple.callbacks import failure_handle, success_handle  # noqa: F401
 from src.dramatiq_worker_starter import init_broker, run_worker

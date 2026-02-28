@@ -39,6 +39,8 @@ def init_broker(
     namespace: str = "dramatiq-result",
     heartbeat_interval: int = 30,
     worker_ttl: int = 120,
+    redis_max_connections: int = 10,
+    redis_encoding: str = "utf-8",
     custom_middleware: list | None = None,
 ) -> RedisBroker:
     """
@@ -52,6 +54,8 @@ def init_broker(
     :param namespace: 结果键命名空间
     :param heartbeat_interval: Worker 心跳间隔（秒）
     :param worker_ttl: Worker 过期时间（秒）
+    :param redis_max_connections: Redis 最大连接数
+    :param redis_encoding: Redis 编码
     :param custom_middleware: 自定义中间件列表
     :return: RedisBroker 实例
     :rtype: RedisBroker
@@ -63,8 +67,8 @@ def init_broker(
         db=redis_db,
         password=redis_password,
         decode_responses=False,
-        encoding="utf-8",
-        max_connections=10,
+        encoding=redis_encoding,
+        max_connections=redis_max_connections,
     )
 
     # 创建 Redis Broker
@@ -92,8 +96,8 @@ def init_broker(
         db=redis_db_result,
         password=redis_password,
         decode_responses=False,
-        encoding="utf-8",
-        max_connections=10,
+        encoding=redis_encoding,
+        max_connections=redis_max_connections,
     )
     redis_broker.add_middleware(TimingMiddleware(redis_client=result_redis_client, namespace=namespace))
 

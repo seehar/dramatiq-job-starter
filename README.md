@@ -271,7 +271,6 @@ python -m examples.advanced.tasks
 ## 依赖
 
 - `dramatiq[redis,watch]>=2.0.1`
-- `pydantic>=2.12.5`
 
 ## 许可证
 
