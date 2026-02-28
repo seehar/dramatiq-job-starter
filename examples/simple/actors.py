@@ -27,7 +27,7 @@ def hello_task(name: str) -> str:
     :return: 问候消息
     :rtype: str
     """
-    logger.info(f"[HelloWorker] Hello task: {name}")
+    logger.info(f"[HelloWorker] 执行 Hello 任务: {name}")
     return f"Hello, {name}!"
 
 
@@ -43,5 +43,5 @@ def hello_error_task():
 
     :return:
     """
-    logger.info("[HelloWorker] Hello error task")
+    logger.info("[HelloWorker] 执行错误任务")
     return 1 / 0

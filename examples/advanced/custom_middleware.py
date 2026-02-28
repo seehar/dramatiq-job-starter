@@ -30,7 +30,7 @@ class CustomLoggingMiddleware(Middleware):
         :param message: 任务消息
         :type message: dramatiq.Message
         """
-        logger.info(f"[Custom] Starting task: {message.actor_name} with message_id: {message.message_id}")
+        logger.info(f"[自定义] 开始任务: {message.actor_name}，消息ID: {message.message_id}")
 
     def after_process_message(
         self,
@@ -53,9 +53,9 @@ class CustomLoggingMiddleware(Middleware):
         :type exception: BaseException | None
         """
         if exception:
-            logger.error(f"[Custom] Task failed: {message.actor_name} - {exception}")
+            logger.error(f"[自定义] 任务失败: {message.actor_name} - {exception}")
         else:
-            logger.info(f"[Custom] Task completed: {message.actor_name}")
+            logger.info(f"[自定义] 任务完成: {message.actor_name}")
 
 
 class RetryWithBackoffMiddleware(Middleware):
@@ -76,4 +76,4 @@ class RetryWithBackoffMiddleware(Middleware):
         """
         retry_count = message.options.get("retries", 0)
         if retry_count > 0:
-            logger.warning(f"[Retry] Task {message.actor_name} retry attempt {retry_count}")
+            logger.warning(f"[重试] 任务 {message.actor_name} 第 {retry_count} 次重试")

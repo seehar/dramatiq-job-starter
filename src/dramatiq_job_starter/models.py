@@ -106,4 +106,4 @@ class WorkerInfo:
 
     def to_mapping(self) -> dict[str, str]:
         """转换为 Redis HASH mapping"""
-        return {k: json.dumps(v) if k == "actor" else str(v) for k, v in asdict(self).items()}
+        return {k: json.dumps(v) if k == "actors" else str(v) for k, v in asdict(self).items()}

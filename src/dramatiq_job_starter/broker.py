@@ -118,7 +118,7 @@ def init_broker(
     dramatiq.set_broker(redis_broker)
 
     logger.info(
-        f"Broker initialized: redis://{redis_host}:{redis_port}/{redis_db} (results: {redis_db_result}, namespace: {namespace})"
+        f"Broker 已初始化: redis://{redis_host}:{redis_port}/{redis_db} (结果库: {redis_db_result}, 命名空间: {namespace})"
     )
 
     return redis_broker

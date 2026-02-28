@@ -108,8 +108,8 @@ class TimingMiddleware(Middleware):
                         error=ErrorInfo(type=type(exception).__name__, message=str(exception)),
                         metadata=task_metadata,
                     )
-                    logger.info(f"result_data: {result_data}")
-                    logger.info(f"result: {result}")
+                    logger.info(f"结果数据: {result_data}")
+                    logger.info(f"结果: {result}")
                 else:
                     # 成功时，包装结果
                     result_data = ResultData(
@@ -119,12 +119,12 @@ class TimingMiddleware(Middleware):
 
                 # 使用 lpush 存储到列表头部（确保我们的格式最先被读取）
                 # 然后删除其他条目，避免重复
-                logger.info(f"Storing result with timing: {result_key=}")
+                logger.info(f"存储结果及时间信息: {result_key=}")
                 self.redis_client.lpush(result_key, result_data.to_json())
                 # 只保留最新的条目
                 self.redis_client.ltrim(result_key, 0, 0)
             except Exception as e:
-                logger.error(f"[Timing] Failed to update result in Redis: {e}", exc_info=True)
+                logger.error(f"[计时] 更新 Redis 结果失败: {e}", exc_info=True)
 
         # 清理临时数据
         # 如果有异常，不清理（让 after_nack 处理）
@@ -178,13 +178,13 @@ class TimingMiddleware(Middleware):
                     metadata=task_metadata,
                 )
 
-                logger.info(f"[Timing] after_nack storing result with timing: {result_key=}")
+                logger.info(f"[计时] after_nack 存储结果及时间信息: {result_key=}")
                 # 使用 lpush 存储到列表头部
                 self.redis_client.lpush(result_key, result_data.to_json())
                 # 只保留最新的条目
                 self.redis_client.ltrim(result_key, 0, 0)
             except Exception as e:
-                logger.error(f"[Timing] Failed to update result in after_nack: {e}", exc_info=True)
+                logger.error(f"[计时] after_nack 更新结果失败: {e}", exc_info=True)
 
         # 清理临时数据
         del self.runtime_data[message.message_id]
@@ -287,7 +287,7 @@ class WorkerInfoMiddleware(Middleware):
         )
         self._heartbeat_thread.start()
 
-        logger.info(f"Worker {self.worker_id} registered with {len(self.actors)} actor: {self.actors}")
+        logger.info(f"Worker {self.worker_id} 已注册，包含 {len(self.actors)} 个 Actor: {self.actors}")
 
     def before_worker_shutdown(self, broker: dramatiq.Broker, worker: dramatiq.Worker) -> None:
         """
@@ -304,14 +304,14 @@ class WorkerInfoMiddleware(Middleware):
         # 注销 Worker
         self._unregister_worker()
 
-        logger.info(f"Worker {self.worker_id} unregistered")
+        logger.info(f"Worker {self.worker_id} 已注销")
 
     def _register_worker(self) -> None:
         """
         注册 Worker 到 Redis
         """
         if not self.redis_client:
-            logger.warning("Redis client not available, skipping worker registration")
+            logger.warning("Redis 客户端不可用，跳过 Worker 注册")
             return
 
         now = int(time.time() * 1000)
@@ -346,13 +346,13 @@ class WorkerInfoMiddleware(Middleware):
                     actor = dramatiq.get_broker().get_actor(actor_name)
                     actor_queues[actor_name] = actor.queue_name
                 except Exception as e:
-                    logger.error(f"Failed to register actor: {e}")
+                    logger.error(f"注册 Actor 失败: {e}")
 
             if actor_queues:
                 self.redis_client.hset(self.key_actor_queues, mapping=actor_queues)
 
         except Exception as e:
-            logger.error(f"Failed to register worker: {e}")
+            logger.error(f"注册 Worker 失败: {e}")
 
     def _unregister_worker(self) -> None:
         """
@@ -372,7 +372,7 @@ class WorkerInfoMiddleware(Middleware):
             self.redis_client.delete(self.key_worker_info.format(worker_id=self.worker_id))
 
         except Exception as e:
-            logger.error(f"Failed to unregister worker: {e}")
+            logger.error(f"注销 Worker 失败: {e}")
 
     def _send_heartbeat(self) -> None:
         """
@@ -397,7 +397,7 @@ class WorkerInfoMiddleware(Middleware):
             self.redis_client.expire(actor_key, self.worker_ttl)
 
         except Exception as e:
-            logger.error(f"Failed to send heartbeat: {e}")
+            logger.error(f"发送心跳失败: {e}")
 
     def _heartbeat_loop(self) -> None:
         """

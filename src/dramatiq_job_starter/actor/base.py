@@ -48,7 +48,7 @@ class ActorBase:
                 **kwargs,
             )(func)
 
-            logger.info(f"Registered actor: {actor.actor_name} on queue: {queue_name}")
+            logger.info(f"已注册 Actor: {actor.actor_name}，队列: {queue_name}")
             return actor
 
         return decorator

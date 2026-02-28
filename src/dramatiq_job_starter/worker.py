@@ -49,7 +49,7 @@ class Worker:
                 self.broker.declare_queue(queue_name)
                 queues_to_listen.add(queue_name)
             queues_to_listen = list(queues_to_listen)
-            logger.info(f"Auto-declared {len(queues_to_listen)} queues: {queues_to_listen}")
+            logger.info(f"自动声明了 {len(queues_to_listen)} 个队列: {queues_to_listen}")
         else:
             # 声明指定的队列
             for queue in self.queues:
@@ -57,7 +57,7 @@ class Worker:
             queues_to_listen = self.queues
 
         if not queues_to_listen:
-            logger.warning("No queues to listen. Exiting.")
+            logger.warning("没有可监听的队列，退出")
             return
 
         # 设置信号处理器
@@ -71,8 +71,8 @@ class Worker:
             worker_timeout=self.worker_timeout,
         )
 
-        logger.info(f"Starting worker on queues: {queues_to_listen}")
-        logger.info(f"Registered actors: {list(self.broker.actors.keys())}")
+        logger.info(f"启动 Worker 监听队列: {queues_to_listen}")
+        logger.info(f"已注册的 Actor: {list(self.broker.actors.keys())}")
 
         self._worker.start()
         self._running = True
@@ -82,10 +82,10 @@ class Worker:
             time.sleep(1)
 
         # 停止 Worker
-        logger.info("Stopping worker...")
+        logger.info("正在停止 Worker...")
         self._worker.stop(timeout=self.shutdown_timeout)
         self._worker.join()
-        logger.info("Worker stopped")
+        logger.info("Worker 已停止")
 
     def stop(self) -> None:
         """
@@ -101,10 +101,10 @@ class Worker:
         :param _frame: 栈帧
         """
         if self._running:
-            logger.info(f"Received signal {signum}, shutting down...")
+            logger.info(f"收到信号 {signum}，正在关闭...")
             self._running = False
         else:
-            logger.warning("Already shutting down, ignoring signal...")
+            logger.warning("正在关闭中，忽略信号...")
 
 
 def run_worker(
