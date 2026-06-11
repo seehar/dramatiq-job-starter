@@ -44,6 +44,10 @@ class TimingMiddleware(Middleware):
         self.redis_client = redis_client
         self.namespace = namespace
 
+    def _build_result_key(self, queue_name: str, actor_name: str, message_id: str) -> str:
+        """构建结果键"""
+        return f"{self.namespace}:{queue_name}:{actor_name}:{message_id}"
+
     def before_process_message(self, broker: dramatiq.Broker, message: dramatiq.Message) -> None:
         """
         任务执行前回调 - 记录开始时间
@@ -95,7 +99,7 @@ class TimingMiddleware(Middleware):
         if self.redis_client:
             try:
                 # 构建结果键
-                result_key = f"{self.namespace}:{message.queue_name}:{message.actor_name}:{message.message_id}"
+                result_key = self._build_result_key(message.queue_name, message.actor_name, message.message_id)
 
                 # 构建元数据
                 task_metadata = TaskMetadata.from_runtime_info(runtime)
@@ -166,7 +170,7 @@ class TimingMiddleware(Middleware):
         if self.redis_client:
             try:
                 # 构建结果键
-                result_key = f"{self.namespace}:{message.queue_name}:{message.actor_name}:{message.message_id}"
+                result_key = self._build_result_key(message.queue_name, message.actor_name, message.message_id)
 
                 # 构建元数据
                 task_metadata = TaskMetadata.from_runtime_info(runtime)

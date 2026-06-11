@@ -10,8 +10,8 @@ Simple Example Main
 # 导入 actor 以注册到 broker
 from examples.simple.actors import hello_task
 from examples.simple.callbacks import failure_handle, success_handle  # noqa: F401
-from src.dramatiq_worker_starter import init_broker, run_worker
-from src.dramatiq_worker_starter.utils import setup_logging
+from src.dramatiq_job_starter import init_broker, run_worker
+from src.dramatiq_job_starter.util import setup_logging
 
 # 配置日志
 setup_logging()

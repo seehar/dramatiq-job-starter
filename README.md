@@ -1,6 +1,6 @@
-# Dramatiq Worker Starter
+# Dramatiq Job Starter
 
-开箱即用的 Dramatiq Worker 启动包，简化 Dramatiq Worker 的配置和启动流程。
+开箱即用的 Dramatiq Job 启动包，简化 Dramatiq Job 的配置和启动流程。
 
 ## 特性
 
@@ -32,7 +32,7 @@ pip install -e .
 ### 定义 Actor
 
 ```python
-from dramatiq_worker_starter import job
+from dramatiq_job_starter import job
 
 @job.actor(queue_name="default")
 def hello_task(name: str) -> str:
@@ -42,8 +42,8 @@ def hello_task(name: str) -> str:
 ### 启动 Worker
 
 ```python
-from dramatiq_worker_starter import ActorFactory, init_broker, run_worker
-from dramatiq_worker_starter.utils import setup_logging
+from dramatiq_job_starter import ActorFactory, init_broker, run_worker
+from dramatiq_job_starter.util import setup_logging
 
 # 导入 Actor（必须在使用前导入）
 from my_actors import hello_task
@@ -67,7 +67,7 @@ if __name__ == "__main__":
 ### 发送任务
 
 ```python
-from dramatiq_worker_starter import job, init_broker
+from dramatiq_job_starter import job, init_broker
 
 # 初始化 Broker（与 Worker 使用相同的配置）
 broker = init_broker(
@@ -110,7 +110,7 @@ broker = init_broker(
 Actor 工厂类，提供便捷的 Actor 定义方式：
 
 ```python
-from dramatiq_worker_starter import job
+from dramatiq_job_starter import job
 
 @job.actor(
     queue_name="custom",
@@ -127,12 +127,11 @@ def my_task(data: str) -> str:
 Worker 启动器，支持自定义配置：
 
 ```python
-from dramatiq_worker_starter import Worker
+from dramatiq_job_starter import Worker
 
 worker = Worker(
     broker_instance=broker,
     queues=["default", "custom"],
-    worker_threads=4,
     worker_timeout=3600000,
 )
 worker.start()
@@ -145,7 +144,7 @@ worker.start()
 记录任务执行耗时：
 
 ```python
-from dramatiq_worker_starter import init_broker, TimingMiddleware
+from dramatiq_job_starter import init_broker, TimingMiddleware
 
 broker = init_broker(custom_middleware=[TimingMiddleware()])
 ```
@@ -155,7 +154,7 @@ broker = init_broker(custom_middleware=[TimingMiddleware()])
 Worker 心跳上报：
 
 ```python
-from dramatiq_worker_starter import init_broker, WorkerInfoMiddleware
+from dramatiq_job_starter import init_broker, WorkerInfoMiddleware
 
 broker = init_broker(
     custom_middleware=[WorkerInfoMiddleware(heartbeat_interval=15)]
@@ -228,7 +227,8 @@ python -m examples.advanced.tasks
 ```json
 {
   "result": { /* 实际结果 */ },
-  "_timing": {
+  "error": null,
+  "metadata": {
     "start_datetime": "2026-02-12T12:00:00.000000",
     "end_datetime": "2026-02-12T12:00:05.000000",
     "duration_ms": 5000,

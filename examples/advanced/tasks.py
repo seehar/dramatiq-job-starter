@@ -47,8 +47,8 @@ if __name__ == "__main__":
         print(f"Task result: {result_data}")
 
         # 查看时间信息
-        if "_timing" in result_data:
-            timing = result_data["_timing"]
+        if "metadata" in result_data:
+            timing = result_data["metadata"]
             print(f"Execution time: {timing['duration_ms']}ms")
             print(f"Worker ID: {timing['worker_id']}")
     else:
