@@ -130,10 +130,8 @@ class TimingMiddleware(Middleware):
             except Exception as e:
                 logger.error(f"[计时] 更新 Redis 结果失败: {e}", exc_info=True)
 
-        # 清理临时数据
-        # 如果有异常，不清理（让 after_nack 处理）
-        # 如果成功，清理
-        if exception is None and message.message_id in self.runtime_data:
+        # 清理临时数据（始终清理，避免内存泄漏）
+        if message.message_id in self.runtime_data:
             del self.runtime_data[message.message_id]
 
     def after_nack(self, broker: dramatiq.Broker, message: dramatiq.MessageProxy) -> None:
@@ -191,7 +189,18 @@ class TimingMiddleware(Middleware):
                 logger.error(f"[计时] after_nack 更新结果失败: {e}", exc_info=True)
 
         # 清理临时数据
-        del self.runtime_data[message.message_id]
+        if message.message_id in self.runtime_data:
+            del self.runtime_data[message.message_id]
+
+    def after_skip_message(self, broker: dramatiq.Broker, message: dramatiq.MessageProxy) -> None:
+        """
+        消息被跳过后回调 - 清理临时数据。
+
+        :param broker: Dramatiq Broker
+        :param message: 任务消息
+        """
+        if message.message_id in self.runtime_data:
+            del self.runtime_data[message.message_id]
 
 
 class WorkerInfoMiddleware(Middleware):
@@ -400,6 +409,10 @@ class WorkerInfoMiddleware(Middleware):
             actor_key = self.key_worker_actors.format(worker_id=self.worker_id)
             self.redis_client.expire(actor_key, self.worker_ttl)
 
+            # 4. 清理过期的 Worker 条目（TTL * 2 前的条目）
+            stale_threshold = now - (self.worker_ttl * 2 * 1000)
+            self.redis_client.zremrangebyscore(self.key_workers_active, "-inf", stale_threshold)
+
         except Exception as e:
             logger.error(f"发送心跳失败: {e}")
 
@@ -407,7 +420,12 @@ class WorkerInfoMiddleware(Middleware):
         """
         心跳循环（后台线程）
         """
-        while self._running:
-            time.sleep(self.heartbeat_interval)
-            if self._running:
-                self._send_heartbeat()
+        try:
+            while self._running:
+                time.sleep(self.heartbeat_interval)
+                if self._running:
+                    self._send_heartbeat()
+        except Exception as e:
+            logger.error(f"心跳线程异常退出: {e}", exc_info=True)
+        finally:
+            self._running = False

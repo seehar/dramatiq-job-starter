@@ -1,11 +1,6 @@
 """Tests for middleware module."""
 
-import time
-from datetime import datetime
-from unittest.mock import MagicMock, patch
-
-import dramatiq
-import pytest
+from unittest.mock import MagicMock
 
 from src.dramatiq_job_starter.middleware import TimingMiddleware, WorkerInfoMiddleware
 
@@ -97,8 +92,8 @@ class TestTimingMiddleware:
         middleware.after_process_message(mock_broker, mock_message, exception=exception)
 
         mock_redis.lpush.assert_called_once()
-        # Exception data should not be cleaned up (let after_nack handle it)
-        assert "msg123" in middleware.runtime_data
+        # Data should be cleaned up to prevent memory leak
+        assert "msg123" not in middleware.runtime_data
 
     def test_after_process_message_skip_unknown_message(self):
         """Test after_process_message skips unknown message."""

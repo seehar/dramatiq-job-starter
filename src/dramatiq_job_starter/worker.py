@@ -1,5 +1,6 @@
 import logging
 import signal
+import threading
 import time
 
 import dramatiq
@@ -60,9 +61,12 @@ class Worker:
             logger.warning("没有可监听的队列，退出")
             return
 
-        # 设置信号处理器
-        signal.signal(signal.SIGINT, self._signal_handler)
-        signal.signal(signal.SIGTERM, self._signal_handler)
+        # 设置信号处理器（仅在主线程中）
+        if threading.current_thread() is threading.main_thread():
+            signal.signal(signal.SIGINT, self._signal_handler)
+            signal.signal(signal.SIGTERM, self._signal_handler)
+        else:
+            logger.warning("非主线程，跳过信号处理器注册")
 
         # 创建并启动 Worker
         self._worker = dramatiq.Worker(
