@@ -1,5 +1,10 @@
 # Dramatiq Job Starter
 
+[![codecov](https://codecov.io/gh/seehar/dramatiq-job-starter/graph/badge.svg?token=YOUR_TOKEN)](https://codecov.io/gh/seehar/dramatiq-job-starter)
+![](https://img.shields.io/github/watchers/seehar/dramatiq-job-starter?style=social)
+![](https://img.shields.io/github/stars/seehar/dramatiq-job-starter?style=social)
+![](https://img.shields.io/github/forks/seehar/dramatiq-job-starter?style=social)
+
 开箱即用的 Dramatiq Job 启动包，简化 Dramatiq Job 的配置和启动流程。
 
 ## 特性
@@ -243,6 +248,20 @@ python -m examples.advanced.tasks
 ## 依赖
 
 - `dramatiq[redis,watch]>=2.0.1`
+
+## 开发
+
+安装预提交钩子
+
+```shell
+pre-commit install
+```
+
+代码覆盖率
+
+```shell
+uv run pytest --cov=src/dramatiq_job_starter --cov-report=html
+```
 
 ## 许可证
 
