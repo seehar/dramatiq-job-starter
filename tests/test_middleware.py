@@ -1,6 +1,7 @@
 """Tests for middleware module."""
 
-from unittest.mock import MagicMock
+import time
+from unittest.mock import MagicMock, patch
 
 from src.dramatiq_job_starter.middleware import TimingMiddleware, WorkerInfoMiddleware
 
@@ -179,6 +180,29 @@ class TestTimingMiddleware:
         # Should not raise exception
         middleware.after_nack(mock_broker, mock_message)
 
+    def test_after_skip_message(self):
+        """Test after_skip_message cleans up runtime_data."""
+        middleware = TimingMiddleware()
+        mock_broker = MagicMock()
+        mock_message = MagicMock()
+        mock_message.message_id = "msg123"
+
+        middleware.before_process_message(mock_broker, mock_message)
+        assert "msg123" in middleware.runtime_data
+
+        middleware.after_skip_message(mock_broker, mock_message)
+        assert "msg123" not in middleware.runtime_data
+
+    def test_after_skip_message_unknown_message(self):
+        """Test after_skip_message with unknown message."""
+        middleware = TimingMiddleware()
+        mock_broker = MagicMock()
+        mock_message = MagicMock()
+        mock_message.message_id = "unknown_msg"
+
+        # Should not raise
+        middleware.after_skip_message(mock_broker, mock_message)
+
 
 class TestWorkerInfoMiddleware:
     """Tests for WorkerInfoMiddleware class."""
@@ -257,6 +281,24 @@ class TestWorkerInfoMiddleware:
 
         assert middleware._running is False
 
+    def test_before_worker_shutdown_with_thread(self):
+        """Test before_worker_shutdown joins heartbeat thread."""
+        mock_redis = MagicMock()
+        middleware = WorkerInfoMiddleware(redis_client=mock_redis)
+        middleware.worker_id = "test1234"
+
+        # Start a heartbeat thread
+        middleware._running = True
+        middleware._heartbeat_thread = MagicMock()
+        middleware._heartbeat_thread.join = MagicMock()
+
+        mock_broker = MagicMock()
+        mock_worker = MagicMock()
+
+        middleware.before_worker_shutdown(mock_broker, mock_worker)
+
+        middleware._heartbeat_thread.join.assert_called_once()
+
     def test_before_worker_shutdown_without_thread(self):
         """Test before_worker_shutdown without heartbeat thread."""
         middleware = WorkerInfoMiddleware()
@@ -278,6 +320,26 @@ class TestWorkerInfoMiddleware:
         mock_redis.sadd.assert_called()
         mock_redis.hset.assert_called()
         mock_redis.expire.assert_called()
+
+    def test_register_worker_with_actor_queues(self):
+        """Test _register_worker registers actor queues mapping."""
+        mock_redis = MagicMock()
+        middleware = WorkerInfoMiddleware(redis_client=mock_redis)
+        middleware.worker_id = "test1234"
+        middleware.actors = ["actor1"]
+
+        # Mock dramatiq.get_broker to return an actor with queue_name
+        with patch("src.dramatiq_job_starter.middleware.dramatiq.get_broker") as mock_get_broker:
+            mock_broker = MagicMock()
+            mock_actor = MagicMock()
+            mock_actor.queue_name = "test_queue"
+            mock_broker.get_actor.return_value = mock_actor
+            mock_get_broker.return_value = mock_broker
+
+            middleware._register_worker()
+
+            # Verify hset was called for actor_queues
+            mock_redis.hset.assert_any_call(middleware.key_actor_queues, mapping={"actor1": "test_queue"})
 
     def test_register_worker_without_redis(self):
         """Test _register_worker skips without Redis."""
@@ -333,6 +395,17 @@ class TestWorkerInfoMiddleware:
         mock_redis.hset.assert_called()
         mock_redis.expire.assert_called()
 
+    def test_send_heartbeat_cleans_stale_entries(self):
+        """Test _send_heartbeat cleans stale ZSET entries."""
+        mock_redis = MagicMock()
+        middleware = WorkerInfoMiddleware(redis_client=mock_redis, worker_ttl=60)
+        middleware.worker_id = "test1234"
+
+        middleware._send_heartbeat()
+
+        # Verify zremrangebyscore was called to clean stale entries
+        mock_redis.zremrangebyscore.assert_called_once()
+
     def test_send_heartbeat_without_redis(self):
         """Test _send_heartbeat skips without Redis."""
         middleware = WorkerInfoMiddleware(redis_client=None)
@@ -347,3 +420,15 @@ class TestWorkerInfoMiddleware:
 
         # Should not raise
         middleware._send_heartbeat()
+
+    def test_heartbeat_loop_exception_handling(self):
+        """Test _heartbeat_loop handles exceptions."""
+        middleware = WorkerInfoMiddleware()
+        middleware._running = True
+
+        # Make _send_heartbeat raise an exception
+        with patch.object(middleware, "_send_heartbeat", side_effect=Exception("Test error")):
+            # The loop should catch the exception and stop
+            middleware._heartbeat_loop()
+
+        assert middleware._running is False
