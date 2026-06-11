@@ -5,9 +5,9 @@ import dramatiq
 logger = logging.getLogger(__name__)
 
 
-class ActorBase:
+class ActorFactory:
     """
-    Actor 基类。
+    Actor 工厂类。
 
     提供便捷的 Actor 定义方式，支持装饰器语法。
     """
@@ -33,7 +33,7 @@ class ActorBase:
 
         Example::
 
-            @ActorBase.actor(queue_name="custom")
+            @ActorFactory.actor(queue_name="custom")
             def my_task(data: str) -> str:
                 return data.upper()
         """
@@ -71,7 +71,7 @@ class ActorBase:
 
         Example::
 
-            ActorBase.send("my_task", "hello")
+            ActorFactory.send("my_task", "hello")
         """
         broker = dramatiq.get_broker()
         actor = broker.get_actor(actor_name)
@@ -97,7 +97,7 @@ class ActorBase:
 
         Example::
 
-            ActorBase.send_with_options("my_task", "hello", delay=5000)
+            ActorFactory.send_with_options("my_task", "hello", delay=5000)
         """
         broker = dramatiq.get_broker()
         actor = broker.get_actor(actor_name)
@@ -106,4 +106,4 @@ class ActorBase:
         return actor.send(*args, **kwargs)
 
 
-dramatiq_job = ActorBase
+job = ActorFactory

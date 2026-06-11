@@ -7,12 +7,12 @@ Simple Example Actors
 
 import logging
 
-from src.dramatiq_job_starter import dramatiq_job
+from src.dramatiq_job_starter import job
 
 logger = logging.getLogger(__name__)
 
 
-@dramatiq_job.actor(
+@job.actor(
     queue_name="hello",
     store_results=True,
     on_success="success_handle",
@@ -31,7 +31,7 @@ def hello_task(name: str) -> str:
     return f"Hello, {name}!"
 
 
-@dramatiq_job.actor(
+@job.actor(
     queue_name="hello",
     store_results=True,
     on_success="success_handle",

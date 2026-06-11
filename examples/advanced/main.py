@@ -6,8 +6,8 @@ Advanced Example Main
 from examples.advanced.custom_middleware import CustomLoggingMiddleware
 from src.dramatiq_job_starter import (
     Worker,
-    dramatiq_job,
     init_broker,
+    job,
     setup_logging,
 )
 
@@ -31,7 +31,7 @@ if __name__ == "__main__":
     )
 
     # 定义自定义配置的 Actor（必须在 init_broker 之后）
-    @dramatiq_job.actor(
+    @job.actor(
         queue_name="advanced",
         max_retries=3,
         min_backoff=2000,

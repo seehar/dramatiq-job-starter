@@ -32,9 +32,9 @@ pip install -e .
 ### 定义 Actor
 
 ```python
-from dramatiq_worker_starter import ActorBase
+from dramatiq_worker_starter import job
 
-@ActorBase.actor(queue_name="default")
+@job.actor(queue_name="default")
 def hello_task(name: str) -> str:
     return f"Hello, {name}!"
 ```
@@ -42,7 +42,7 @@ def hello_task(name: str) -> str:
 ### 启动 Worker
 
 ```python
-from dramatiq_worker_starter import ActorBase, init_broker, run_worker
+from dramatiq_worker_starter import ActorFactory, init_broker, run_worker
 from dramatiq_worker_starter.utils import setup_logging
 
 # 导入 Actor（必须在使用前导入）
@@ -67,7 +67,7 @@ if __name__ == "__main__":
 ### 发送任务
 
 ```python
-from dramatiq_worker_starter import ActorBase, init_broker
+from dramatiq_worker_starter import job, init_broker
 
 # 初始化 Broker（与 Worker 使用相同的配置）
 broker = init_broker(
@@ -78,11 +78,11 @@ broker = init_broker(
 )
 
 # 发送任务
-message = ActorBase.send("hello_task", "Alice")
+message = job.send("hello_task", "Alice")
 print(f"Task sent with message_id: {message.message_id}")
 
 # 延迟发送任务（5秒后执行）
-delayed_message = ActorBase.send_with_options("hello_task", "Bob", delay=5000)
+delayed_message = job.send_with_options("hello_task", "Bob", delay=5000)
 ```
 
 ## 配置
@@ -105,14 +105,14 @@ broker = init_broker(
 
 ## 模块说明
 
-### ActorBase
+### ActorFactory
 
-Actor 基类，提供便捷的 Actor 定义方式：
+Actor 工厂类，提供便捷的 Actor 定义方式：
 
 ```python
-from dramatiq_worker_starter import ActorBase
+from dramatiq_worker_starter import job
 
-@ActorBase.actor(
+@job.actor(
     queue_name="custom",
     max_retries=3,
     min_backoff=1000,
@@ -179,34 +179,6 @@ class CustomMiddleware(Middleware):
             print(f"Task completed: {message.actor_name}")
 
 broker = init_broker(custom_middleware=[CustomMiddleware()])
-```
-
-## 项目结构
-
-```
-dramatiq-worker-starter/
-├── src/
-│   └── dramatiq_worker_starter/
-│       ├── __init__.py           # 包导出
-│       ├── broker.py             # Broker 初始化
-│       ├── middleware.py         # 内置中间件
-│       ├── worker.py             # Worker 启动器
-│       ├── actors/               # Actor 模块
-│       │   ├── __init__.py
-│       │   └── base.py           # Actor 基类
-│       └── utils/                # 工具模块
-│           ├── __init__.py
-│           └── logger.py         # 日志工具
-├── examples/                     # 使用示例
-│   ├── simple/
-│   │   ├── actors.py
-│   │   ├── main.py
-│   │   └── tasks.py
-│   └── advanced/
-│       ├── custom_middleware.py
-│       ├── main.py
-│       └── tasks.py
-└── tests/                        # 测试用例
 ```
 
 ## 示例
