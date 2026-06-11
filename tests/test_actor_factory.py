@@ -2,8 +2,6 @@
 
 from unittest.mock import MagicMock, patch
 
-import dramatiq
-
 from src.dramatiq_job_starter.actor.actor_factory import ActorFactory, job
 
 
@@ -47,9 +45,7 @@ class TestActorFactory:
 
         ActorFactory.send_with_options("test_actor", "arg1", delay=5000)
 
-        mock_actor.send_with_options.assert_called_once_with(
-            args=("arg1",), kwargs={}, delay=5000
-        )
+        mock_actor.send_with_options.assert_called_once_with(args=("arg1",), kwargs={}, delay=5000)
 
     @patch("src.dramatiq_job_starter.actor.actor_factory.dramatiq.get_broker")
     def test_send_with_options_no_delay(self, mock_get_broker):
